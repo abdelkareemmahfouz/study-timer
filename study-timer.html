@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تايمر المذاكرة الذكي - Digital Student</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .subject-selector {
+            margin-bottom: 30px;
+        }
+
+        .subject-selector label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .subject-selector select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .subject-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .timer-display {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .time {
+            font-size: 72px;
+            font-weight: bold;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 5px;
+        }
+
+        .session-type {
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-reset {
+            background: #f5f5f5;
+            color: #666;
+            padding: 15px 25px;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .ai-suggestion {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            color: white;
+            display: none;
+        }
+
+        .ai-suggestion.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-suggestion h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-suggestion p {
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .watermark {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .watermark strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 480px) {
+            .time {
+                font-size: 56px;
+            }
+            
+            .container {
+                padding: 25px;
+            }
+        }
+    </style>
+    <!-- Google Analytics -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X6VC38QCXZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X6VC38QCXZ');
+</script>
+
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 تايمر المذاكرة الذكي</h1>
+            <p>اذاكر بتركيز أعلى مع فترات راحة مثالية</p>
+        </div>
+
+        <div class="subject-selector">
+            <label>اختر المادة اللي بتذاكرها:</label>
+            <select id="subject">
+                <option value="math">📐 رياضيات</option>
+                <option value="science">🔬 علوم (فيزياء/كيمياء/أحياء)</option>
+                <option value="language">📚 لغات (عربي/إنجليزي)</option>
+                <option value="social">🌍 مواد اجتماعية (تاريخ/جغرافيا)</option>
+                <option value="memorization">🧠 مواد حفظ (قرآن/شرعية)</option>
+            </select>
+        </div>
+
+        <div class="timer-display">
+            <div class="time" id="timer">25:00</div>
+            <div class="session-type" id="sessionType">جلسة تركيز</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-start" id="startBtn">ابدأ المذاكرة 🚀</button>
+            <button class="btn-reset" id="resetBtn">إعادة ⟲</button>
+        </div>
+
+        <div class="ai-suggestion" id="aiSuggestion">
+            <h3>💡 نصيحة ذكية</h3>
+            <p id="suggestionText"></p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number" id="sessionsCount">0</div>
+                <div class="label">جلسات مكتملة</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="totalMinutes">0</div>
+                <div class="label">دقيقة تركيز</div>
+            </div>
+        </div>
+
+        <div class="watermark">
+            هدية من <strong>Digital Student Toolkit</strong><br>
+            مع عبدالكريم - مبرمج ومدرب تقني
+        </div>
+    </div>
+
+    <script>
+        const subjects = {
+            math: {
+                focusTime: 25,
+                breakTime: 5,
+                suggestions: [
+                    "حل مسائل جديدة بدل مراجعة نفس الأمثلة - ده بيثبت الفهم أكتر",
+                    "ارسم الأشكال الهندسية بنفسك - الرسم بيساعد في الحفظ البصري",
+                    "اشرح الحل لنفسك بصوت عالي - لو عرفت تشرح يبقى فهمت",
+                    "جرب تحل المسألة بطريقة مختلفة - ده بيقوي المرونة الذهنية"
+                ]
+            },
+            science: {
+                focusTime: 30,
+                breakTime: 5,
+                suggestions: [
+                    "ارسم diagrams للتجارب والعمليات - الرسم أقوى من القراءة",
+                    "اربط المفاهيم بأمثلة من الحياة الواقعية",
+                    "اعمل ملخص بالصور والرموز مش كلام كتير",
+                    "شوف فيديوهات تجارب عملية على اليوتيوب - الفهم البصري مهم جداً"
+                ]
+            },
+            language: {
+                focusTime: 25,
+                breakTime: 5,
+                suggestions: [
+                    "اقرأ بصوت عالي - ده بيحسن النطق والفهم مع بعض",
+                    "سجل نفسك وأنت بتقرأ - الاستماع لنفسك بيكشف الأخطاء",
+                    "ترجم القطعة بكلماتك الخاصة - مش حفظ حرفي",
+                    "اكتب ملخص للنص في 3 جمل فقط - ده بيقوي الفهم"
+                ]
+            },
+            social: {
+                focusTime: 20,
+                breakTime: 5,
+                suggestions: [
+                    "ارسم خرائط ذهنية للأحداث - العقل بيحفظ الصور أحسن من النصوص",
+                    "اربط التواريخ بأحداث شخصية أو أرقام مهمة ليك",
+                    "اعمل timeline على ورقة كبيرة - الترتيب الزمني مهم",
+                    "شوف خرائط حقيقية للمناطق - الفهم الجغرافي بيثبت المعلومة"
+                ]
+            },
+            memorization: {
+                focusTime: 15,
+                breakTime: 3,
+                suggestions: [
+                    "كرر بفترات متباعدة: دلوقتي، بعد ساعة، بعد يوم - ده أقوى تقنية حفظ",
+                    "اربط الآيات/النصوص بمعاني حياتك الشخصية",
+                    "سمع لنفسك بدون النظر للمصحف/الكتاب",
+                    "راجع قبل النوم - الدماغ بيثبت المعلومات أثناء النوم"
+                ]
+            }
+        };
+
+        let timer;
+        let timeLeft;
+        let isRunning = false;
+        let isBreak = false;
+        let currentSubject = 'math';
+        let sessionsCompleted = 0;
+        let totalFocusMinutes = 0;
+
+        const timerDisplay = document.getElementById('timer');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const sessionType = document.getElementById('sessionType');
+        const subjectSelect = document.getElementById('subject');
+        const aiSuggestion = document.getElementById('aiSuggestion');
+        const suggestionText = document.getElementById('suggestionText');
+        const sessionsCount = document.getElementById('sessionsCount');
+        const totalMinutesDisplay = document.getElementById('totalMinutes');
+
+        // Load stats from localStorage
+        if (localStorage.getItem('studySessions')) {
+            sessionsCompleted = parseInt(localStorage.getItem('studySessions'));
+            sessionsCount.textContent = sessionsCompleted;
+        }
+        if (localStorage.getItem('totalMinutes')) {
+            totalFocusMinutes = parseInt(localStorage.getItem('totalMinutes'));
+            totalMinutesDisplay.textContent = totalFocusMinutes;
+        }
+
+        subjectSelect.addEventListener('change', (e) => {
+            currentSubject = e.target.value;
+            resetTimer();
+        });
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            isBreak = false;
+            timeLeft = subjects[currentSubject].focusTime * 60;
+            timerDisplay.textContent = formatTime(timeLeft);
+            startBtn.textContent = 'ابدأ المذاكرة 🚀';
+            sessionType.textContent = 'جلسة تركيز';
+            sessionType.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+            aiSuggestion.classList.remove('show');
+        }
+
+        function showAISuggestion() {
+            const suggestions = subjects[currentSubject].suggestions;
+            const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+            suggestionText.textContent = randomSuggestion;
+            aiSuggestion.classList.add('show');
+        }
+
+        function playSound() {
+            // Create a simple beep sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function startTimer() {
+            if (isRunning) {
+                clearInterval(timer);
+                isRunning = false;
+                startBtn.textContent = isBreak ? 'استكمل الراحة ⏸' : 'استكمل المذاكرة ⏸';
+                return;
+            }
+
+            isRunning = true;
+            startBtn.textContent = isBreak ? 'إيقاف الراحة ⏸' : 'إيقاف المذاكرة ⏸';
+
+            timer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = formatTime(timeLeft);
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    playSound();
+
+                    if (!isBreak) {
+                        // Focus session completed
+                        sessionsCompleted++;
+                        totalFocusMinutes += subjects[currentSubject].focusTime;
+                        localStorage.setItem('studySessions', sessionsCompleted);
+                        localStorage.setItem('totalMinutes', totalFocusMinutes);
+                        sessionsCount.textContent = sessionsCompleted;
+                        totalMinutesDisplay.textContent = totalFocusMinutes;
+
+                        // Start break
+                        isBreak = true;
+                        timeLeft = subjects[currentSubject].breakTime * 60;
+                        sessionType.textContent = '☕ وقت الراحة';
+                        sessionType.style.background = 'linear-gradient(135deg, #f093fb, #f5576c)';
+                        showAISuggestion();
+                        startBtn.textContent = 'ابدأ الراحة 🎮';
+                        isRunning = false;
+                        
+                        // Notification
+                        if ("Notification" in window && Notification.permission === "granted") {
+                            new Notification("أحسنت! 🎉", {
+                                body: "جلسة التركيز انتهت. خد break قصيرة",
+                                icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>☕</text></svg>"
+                            });
+                        }
+                    } else {
+                        // Break completed
+                        isBreak = false;
+                        timeLeft = subjects[currentSubject].focusTime * 60;
+                        sessionType.textContent = 'جلسة تركيز';
+                        sessionType.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                        startBtn.textContent = 'ابدأ المذاكرة 🚀';
+                        isRunning = false;
+                        aiSuggestion.classList.remove('show');
+                        
+                        if ("Notification" in window && Notification.permission === "granted") {
+                            new Notification("يلا نكمل! 💪", {
+                                body: "الراحة خلصت. استعد للجلسة الجديدة",
+                                icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>📚</text></svg>"
+                            });
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        startBtn.addEventListener('click', startTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        // Request notification permission
+        if ("Notification" in window && Notification.permission === "default") {
+            Notification.requestPermission();
+        }
+
+        // Initialize
+        resetTimer();
+    </script>
+</body>
+</html>
